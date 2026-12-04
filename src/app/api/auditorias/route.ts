@@ -69,6 +69,9 @@ export async function POST(request: Request) {
       const authCookie = cookieStore.get("auth_user")?.value;
       if (authCookie) {
         const session = JSON.parse(authCookie);
+        if (session.role === "coordinador") {
+          return NextResponse.json({ error: "No autorizado: usuario de solo lectura" }, { status: 403 });
+        }
         equipo = session.role;
       }
     } catch (e) {

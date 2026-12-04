@@ -4,6 +4,17 @@ import { prisma } from '@/lib/prisma';
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
+
+    let canEdit = true;
+    try {
+      const { cookies } = await import("next/headers");
+      const cookieStore = await cookies();
+      const authCookie = cookieStore.get("auth_user")?.value;
+      if (authCookie) {
+        const session = JSON.parse(authCookie);
+        if (session.role === "coordinador") canEdit = false;
+      }
+    } catch {}
     
     if (process.env.POWER_AUTOMATE_GET_URL) {
       // Reutilizamos la URL de GET general y filtramos por ID
@@ -38,6 +49,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
         responsable: item.field_13 || item.responsable || "-",
         estadoObservacion: extractValue(item.field_14 || item.estadoObservacion) || "Pendiente",
         createdAt: item.Created || item.fecha || new Date().toISOString(),
+        canEdit,
       };
       
       return NextResponse.json(mapped);
@@ -47,7 +59,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       where: { id: parseInt(id) },
     });
     if (!auditoria) return NextResponse.json({ error: 'Not found' }, { status: 404 });
-    return NextResponse.json(auditoria);
+    return NextResponse.json({ ...auditoria, canEdit });
   } catch (error) {
     return NextResponse.json({ error: 'Error fetching record' }, { status: 500 });
   }
@@ -58,19 +70,23 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     const { id } = await params;
     const data = await request.json();
 
-    if (process.env.POWER_AUTOMATE_PUT_URL) {
-      let equipo = "Sin equipo";
-      try {
-        const { cookies } = await import("next/headers");
-        const cookieStore = await cookies();
-        const authCookie = cookieStore.get("auth_user")?.value;
-        if (authCookie) {
-          const session = JSON.parse(authCookie);
-          equipo = session.role;
+    let equipo = "Sin equipo";
+    try {
+      const { cookies } = await import("next/headers");
+      const cookieStore = await cookies();
+      const authCookie = cookieStore.get("auth_user")?.value;
+      if (authCookie) {
+        const session = JSON.parse(authCookie);
+        if (session.role === "coordinador") {
+          return NextResponse.json({ error: "No autorizado: usuario de solo lectura" }, { status: 403 });
         }
-      } catch (e) {
-        console.log("Error leyendo cookie en PUT", e);
+        equipo = session.role;
       }
+    } catch (e) {
+      console.log("Error leyendo cookie en PUT", e);
+    }
+
+    if (process.env.POWER_AUTOMATE_PUT_URL) {
 
       const payload = {
         ...data,
@@ -120,6 +136,18 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
+
+    try {
+      const { cookies } = await import("next/headers");
+      const cookieStore = await cookies();
+      const authCookie = cookieStore.get("auth_user")?.value;
+      if (authCookie) {
+        const session = JSON.parse(authCookie);
+        if (session.role === "coordinador") {
+          return NextResponse.json({ error: "No autorizado: usuario de solo lectura" }, { status: 403 });
+        }
+      }
+    } catch {}
     
     if (process.env.POWER_AUTOMATE_DELETE_URL) {
       const res = await fetch(process.env.POWER_AUTOMATE_DELETE_URL, {

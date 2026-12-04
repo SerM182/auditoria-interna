@@ -26,6 +26,23 @@ export function middleware(request: NextRequest) {
       if (!session.mustChangePassword && isChangePasswordPage) {
         return NextResponse.redirect(new URL("/", request.url));
       }
+
+      // Rol solo lectura (coordinador): no puede acceder a crear/editar ni hacer mutaciones en la API
+      if (session.role === "coordinador") {
+        const pathname = request.nextUrl.pathname;
+        if (pathname.startsWith("/nuevo") || pathname.startsWith("/editar")) {
+          return NextResponse.redirect(new URL("/", request.url));
+        }
+        if (
+          pathname.startsWith("/api/auditorias") &&
+          ["POST", "PUT", "PATCH", "DELETE"].includes(request.method)
+        ) {
+          return NextResponse.json(
+            { error: "Acceso denegado: usuario de solo lectura" },
+            { status: 403 }
+          );
+        }
+      }
       
       return NextResponse.next();
     } catch {

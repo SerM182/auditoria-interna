@@ -102,6 +102,7 @@ export default function UsuariosAdmin() {
                 <select name="role" required className="w-full border-slate-300 rounded-lg p-2.5 text-sm">
                   <option value="auditoria_interna">Auditoría Interna</option>
                   <option value="auditoria_operaciones">Auditoría de Operaciones</option>
+                  <option value="coordinador">Coordinador de Auditoría (Solo Lectura)</option>
                   <option value="gerente">Gerencia / Jefatura</option>
                   <option value="admin">Administrador del Sistema</option>
                 </select>
@@ -130,9 +131,10 @@ export default function UsuariosAdmin() {
                       <span className={`px-2.5 py-1 rounded-md text-xs font-bold ${
                         user.role === 'admin' ? 'bg-purple-100 text-purple-700' :
                         user.role === 'gerente' ? 'bg-amber-100 text-amber-700' :
+                        user.role === 'coordinador' ? 'bg-teal-100 text-teal-700' :
                         'bg-blue-100 text-blue-700'
                       }`}>
-                        {user.role}
+                        {user.role === 'coordinador' ? 'coordinador (solo lectura)' : user.role}
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-center text-sm">

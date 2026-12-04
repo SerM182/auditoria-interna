@@ -20,7 +20,7 @@ export function normalizeText(text: any): string {
 }
 
 export function matchesRole(registro: any, role?: string, userEmail?: string): boolean {
-  if (!role || role === 'admin' || role === 'gerente') return true;
+  if (!role || role === 'admin' || role === 'gerente' || role === 'coordinador') return true;
 
   const normEquipo = normalizeText(registro.equipo);
   const normGerencia = normalizeText(registro.gerenciaResponsable);

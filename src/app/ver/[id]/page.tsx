@@ -90,10 +90,12 @@ export default function VerRegistro({ params }: { params: Promise<{ id: string }
           <ChevronLeft size={16} />
           Volver al Panel
         </Link>
-        <Link href={`/editar/${data.id}`} className="inline-flex items-center gap-2 text-sm font-bold bg-amber-50 text-amber-700 border border-amber-200 px-4 py-2 rounded-lg hover:bg-amber-100 transition-colors">
-          <Edit2 size={16} />
-          Modificar este registro
-        </Link>
+        {data.canEdit !== false && (
+          <Link href={`/editar/${data.id}`} className="inline-flex items-center gap-2 text-sm font-bold bg-amber-50 text-amber-700 border border-amber-200 px-4 py-2 rounded-lg hover:bg-amber-100 transition-colors">
+            <Edit2 size={16} />
+            Modificar este registro
+          </Link>
+        )}
       </div>
 
       <div className="max-w-5xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">

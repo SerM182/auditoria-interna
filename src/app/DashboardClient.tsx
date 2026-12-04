@@ -76,6 +76,7 @@ const PRIORIDAD_PLAZO: Record<SituacionPlazo, number> = {
 
 export default function DashboardClient({ registros, session }: { registros: Registro[], session?: any }) {
   const router = useRouter();
+  const isReadOnly = session?.role === 'coordinador';
   const [searchTerm, setSearchTerm] = useState("");
   const [vista, setVista] = useState<Vista>("Todos");
   const [sortKey, setSortKey] = useState<SortKey>('fecha');
@@ -299,6 +300,11 @@ export default function DashboardClient({ registros, session }: { registros: Reg
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
               En vivo
             </span>
+            {isReadOnly && (
+              <span className="bg-teal-100 text-teal-700 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-teal-200">
+                Solo lectura
+              </span>
+            )}
           </div>
         </div>
         <div className="flex gap-2 flex-wrap">
@@ -320,10 +326,12 @@ export default function DashboardClient({ registros, session }: { registros: Reg
               </span>
             )}
           </a>
-          <Link href="/nuevo" className="bg-[#0098B3] hover:bg-[#00839a] text-white px-4 py-2.5 rounded-lg shadow-sm font-semibold transition-colors flex items-center gap-2">
-            <Plus size={18} />
-            Nuevo Registro
-          </Link>
+          {!isReadOnly && (
+            <Link href="/nuevo" className="bg-[#0098B3] hover:bg-[#00839a] text-white px-4 py-2.5 rounded-lg shadow-sm font-semibold transition-colors flex items-center gap-2">
+              <Plus size={18} />
+              Nuevo Registro
+            </Link>
+          )}
           <button onClick={async () => {
              const { logoutAction } = await import('@/app/actions');
              logoutAction();
@@ -528,17 +536,21 @@ export default function DashboardClient({ registros, session }: { registros: Reg
                             <FileText size={12} />
                             Ver
                           </Link>
-                          <Link href={`/editar/${reg.id}`} className="inline-flex items-center gap-1.5 border border-amber-300 bg-amber-50/60 text-amber-800 hover:bg-amber-100 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
-                            <Edit2 size={12} />
-                            Modificar
-                          </Link>
-                          <button
-                            onClick={() => setDeleteTarget(reg)}
-                            className="inline-flex items-center gap-1.5 border border-rose-300 bg-rose-50/60 text-rose-700 hover:bg-rose-100 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors"
-                          >
-                            <Trash2 size={12} />
-                            Eliminar
-                          </button>
+                          {!isReadOnly && (
+                            <>
+                              <Link href={`/editar/${reg.id}`} className="inline-flex items-center gap-1.5 border border-amber-300 bg-amber-50/60 text-amber-800 hover:bg-amber-100 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
+                                <Edit2 size={12} />
+                                Modificar
+                              </Link>
+                              <button
+                                onClick={() => setDeleteTarget(reg)}
+                                className="inline-flex items-center gap-1.5 border border-rose-300 bg-rose-50/60 text-rose-700 hover:bg-rose-100 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors"
+                              >
+                                <Trash2 size={12} />
+                                Eliminar
+                              </button>
+                            </>
+                          )}
                         </div>
                       </td>
                     </tr>
