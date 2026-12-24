@@ -36,7 +36,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
         id: item.ID || item.Id || item.id,
         codigoProyecto: extractValue(item.field_1 || item.codigoProyecto) || "Sin Proyecto",
         fecha: item.field_2 || item.fecha || new Date().toISOString(),
-        nHallazgos: Number(item.field_3 || item.nHallazgos || 0),
+        nHallazgos: String(item.field_3 ?? item.nHallazgos ?? "").trim() || "0",
         gerenciaResponsable: item.field_4 || item.gerenciaResponsable || "-",
         descripcionHallazgo: item.field_5 || item.descripcionHallazgo || "",
         descripcionAccionCorrectiva: item.field_6 || item.descripcionAccionCorrectiva || "",
@@ -91,7 +91,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       const payload = {
         ...data,
         id: id,
-        nHallazgos: parseInt(data.nHallazgos, 10),
+        nHallazgos: String(data.nHallazgos ?? "").trim(),
         fechaImplementacionCorreccion: data.fechaImplementacionCorreccion || null,
         fechaVerificacionImplementacion: data.fechaVerificacionImplementacion || null,
         fechaEvaluacionEficacia: data.fechaEvaluacionEficacia || null,
@@ -112,7 +112,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     const parsedData = {
       ...data,
       fecha: new Date(data.fecha),
-      nHallazgos: parseInt(data.nHallazgos, 10),
+      nHallazgos: parseInt(String(data.nHallazgos), 10) || 0,
       fechaImplementacionCorreccion: data.fechaImplementacionCorreccion ? new Date(data.fechaImplementacionCorreccion) : null,
       fechaVerificacionImplementacion: data.fechaVerificacionImplementacion ? new Date(data.fechaVerificacionImplementacion) : null,
       fechaEvaluacionEficacia: data.fechaEvaluacionEficacia ? new Date(data.fechaEvaluacionEficacia) : null,

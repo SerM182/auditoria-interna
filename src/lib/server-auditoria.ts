@@ -127,7 +127,7 @@ export async function fetchAuditoriasList(): Promise<any[]> {
             id: item.ID || item.Id || item.id || Math.random(),
             codigoProyecto: extractValue(item.field_1 || item.codigoProyecto) || "Sin Proyecto",
             fecha: item.field_2 || item.fecha || new Date().toISOString(),
-            nHallazgos: Number(item.field_3 || item.nHallazgos || 0),
+            nHallazgos: String(item.field_3 ?? item.nHallazgos ?? "").trim() || "0",
             gerenciaResponsable: item.field_4 || item.gerenciaResponsable || "-",
             descripcionHallazgo: item.field_5 || item.descripcionHallazgo || "",
             descripcionAccionCorrectiva: item.field_6 || item.descripcionAccionCorrectiva || "",

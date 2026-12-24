@@ -6,6 +6,19 @@ export const DIAS_AVISO_VENCIMIENTO = 15;
 
 export const ESTADOS = ['Pendiente', 'En Proceso', 'Cerrado'] as const;
 
+export const GERENCIAS_BASE = [
+  'Gerencia de Administración y Finanzas',
+  'Gerencia de Compras',
+  'Gerencia de Mantenimiento',
+  'Gerencia de Operaciones',
+  'Gerencia de Obras',
+  'Gerencia Comercial',
+  'Gerencia de Auditoría y Control de Gestión',
+  'Gerencia de Asuntos Legales',
+  'Gerencia de Recursos Humanos',
+  'Gerencia de Sistemas',
+];
+
 export type SituacionPlazo =
   | 'vencido'    // el plazo de implementación ya pasó y la observación sigue abierta
   | 'por-vencer' // vence dentro de los próximos DIAS_AVISO_VENCIMIENTO días
@@ -60,6 +73,23 @@ export function situacionPlazo(
   return 'en-plazo';
 }
 
+/**
+ * Extrae las gerencias individuales de un campo que puede tener varias
+ * separadas por "/" y limpia notas entre paréntesis como "(corresponde Ob. 13 y 14)".
+ */
+export function extraerGerencias(valor: string | null | undefined): string[] {
+  if (!valor) return [];
+  return String(valor)
+    .split('/')
+    .map((parte) =>
+      parte
+        .replace(/\s*\(corresponde[^)]*\)/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim(),
+    )
+    .filter((g) => g.length > 0 && g !== '-');
+}
+
 export type RegistroFiltrable = {
   codigoProyecto: string;
   gerenciaResponsable: string;
@@ -72,8 +102,21 @@ export function coincideBusqueda(registro: RegistroFiltrable, termino: string): 
   const t = termino.trim().toLowerCase();
   if (!t) return true;
   return [registro.codigoProyecto, registro.gerenciaResponsable, registro.responsable].some((campo) =>
-    campo.toLowerCase().includes(t),
+    String(campo || '').toLowerCase().includes(t),
   );
+}
+
+export function coincideGerencia(registro: RegistroFiltrable, gerencia: string): boolean {
+  const g = gerencia.trim().toLowerCase();
+  if (!g) return true;
+  const lista = extraerGerencias(registro.gerenciaResponsable);
+  return lista.some((item) => item.toLowerCase() === g);
+}
+
+export function coincideInforme(registro: RegistroFiltrable, informe: string): boolean {
+  const inf = informe.trim().toLowerCase();
+  if (!inf) return true;
+  return String(registro.codigoProyecto || '').trim().toLowerCase() === inf;
 }
 
 export function coincideVista(registro: RegistroFiltrable, vista: Vista): boolean {
@@ -87,7 +130,18 @@ export function coincideVista(registro: RegistroFiltrable, vista: Vista): boolea
 
 export function filtrarRegistros<T extends RegistroFiltrable>(
   registros: T[],
-  { busqueda = '', vista = 'Todos' as Vista }: { busqueda?: string; vista?: Vista },
+  {
+    busqueda = '',
+    gerencia = '',
+    informe = '',
+    vista = 'Todos' as Vista,
+  }: { busqueda?: string; gerencia?: string; informe?: string; vista?: Vista },
 ): T[] {
-  return registros.filter((r) => coincideBusqueda(r, busqueda) && coincideVista(r, vista));
+  return registros.filter(
+    (r) =>
+      coincideBusqueda(r, busqueda) &&
+      coincideGerencia(r, gerencia) &&
+      coincideInforme(r, informe) &&
+      coincideVista(r, vista),
+  );
 }

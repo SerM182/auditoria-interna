@@ -83,7 +83,7 @@ export async function POST(request: Request) {
       // Formateamos las fechas a string YYYY-MM-DD para que SharePoint / Power Automate las entienda fácil
       const payload = {
         ...data,
-        nHallazgos: parseInt(data.nHallazgos, 10),
+        nHallazgos: String(data.nHallazgos ?? "").trim(),
         fechaImplementacionCorreccion: data.fechaImplementacionCorreccion || null,
         fechaVerificacionImplementacion: data.fechaVerificacionImplementacion || null,
         fechaEvaluacionEficacia: data.fechaEvaluacionEficacia || null,
@@ -108,7 +108,7 @@ export async function POST(request: Request) {
     const parsedData = {
       ...data,
       fecha: new Date(data.fecha),
-      nHallazgos: parseInt(data.nHallazgos, 10),
+      nHallazgos: parseInt(String(data.nHallazgos), 10) || 0,
       fechaImplementacionCorreccion: data.fechaImplementacionCorreccion ? new Date(data.fechaImplementacionCorreccion) : null,
       fechaVerificacionImplementacion: data.fechaVerificacionImplementacion ? new Date(data.fechaVerificacionImplementacion) : null,
       fechaEvaluacionEficacia: data.fechaEvaluacionEficacia ? new Date(data.fechaEvaluacionEficacia) : null,

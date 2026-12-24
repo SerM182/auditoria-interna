@@ -3,11 +3,13 @@
 import { useState, useEffect, use } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ChevronLeft, Calendar, Save, Check } from 'lucide-react';
+import { ChevronLeft, Calendar, Check } from 'lucide-react';
+import GerenciaMultiSelect from "@/components/GerenciaMultiSelect";
 
 function formatDateForInput(dateString: string | null) {
   if (!dateString) return "";
   const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return "";
   return date.toISOString().split("T")[0];
 }
 
@@ -17,6 +19,7 @@ export default function EditarRegistro({ params }: { params: Promise<{ id: strin
   
   const [loading, setLoading] = useState(false);
   const [initialData, setInitialData] = useState<any>(null);
+  const [gerenciaResponsable, setGerenciaResponsable] = useState("");
   const [loadingData, setLoadingData] = useState(true);
 
   useEffect(() => {
@@ -24,6 +27,7 @@ export default function EditarRegistro({ params }: { params: Promise<{ id: strin
       .then(res => res.json())
       .then(data => {
         setInitialData(data);
+        setGerenciaResponsable(data.gerenciaResponsable || "");
         setLoadingData(false);
       })
       .catch(err => {
@@ -35,9 +39,15 @@ export default function EditarRegistro({ params }: { params: Promise<{ id: strin
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!gerenciaResponsable.trim()) {
+      alert("Por favor seleccioná al menos una Gerencia Responsable.");
+      return;
+    }
+
     setLoading(true);
     const formData = new FormData(e.currentTarget);
     const data = Object.fromEntries(formData.entries());
+    data.gerenciaResponsable = gerenciaResponsable;
 
     try {
       const res = await fetch(`/api/auditorias/${id}`, {
@@ -91,7 +101,7 @@ export default function EditarRegistro({ params }: { params: Promise<{ id: strin
       <div className="max-w-4xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-lg p-6 sm:p-8 border-t-4 border-t-[#0098B3]">
         <div className="mb-8 border-b border-slate-100 pb-5 flex justify-between items-start">
           <div>
-            <h1 className="text-2xl font-bold text-[#002B49]">Modificar Anexo II</h1>
+            <h1 className="text-2xl font-bold text-[#002B49]">Modificar Registro</h1>
             <p className="text-slate-500 text-sm mt-1 font-medium">Editando registro {initialData.codigoProyecto}</p>
           </div>
           <span className="bg-[#e6f7fa] text-[#0098B3] text-xs font-bold px-3 py-1 rounded-full border border-[#0098B3]/20">
@@ -102,7 +112,7 @@ export default function EditarRegistro({ params }: { params: Promise<{ id: strin
         <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
           {/* Fila 1 */}
           <div>
-            <label className="block text-sm font-bold text-slate-700 mb-1.5">Código del Proyecto <span className="text-rose-500">*</span></label>
+            <label className="block text-sm font-bold text-slate-700 mb-1.5">Código del Proyecto / Informe <span className="text-rose-500">*</span></label>
             <input required name="codigoProyecto" type="text" defaultValue={initialData.codigoProyecto} className="w-full bg-slate-50 border-slate-200 border rounded-lg p-2.5 focus:ring-2 focus:ring-[#0098B3]/30 focus:border-[#0098B3] outline-none transition-all text-sm font-medium hover:bg-white" />
           </div>
           <div className="relative">
@@ -115,12 +125,15 @@ export default function EditarRegistro({ params }: { params: Promise<{ id: strin
 
           {/* Fila 2 */}
           <div>
-            <label className="block text-sm font-bold text-slate-700 mb-1.5">N° de Hallazgos <span className="text-rose-500">*</span></label>
-            <input required name="nHallazgos" type="number" min="0" defaultValue={initialData.nHallazgos} className="w-full bg-slate-50 border-slate-200 border rounded-lg p-2.5 focus:ring-2 focus:ring-[#0098B3]/30 focus:border-[#0098B3] outline-none transition-all text-sm font-medium hover:bg-white" />
+            <label className="block text-sm font-bold text-slate-700 mb-1.5">N° de Hallazgo / Observación <span className="text-rose-500">*</span></label>
+            <input required name="nHallazgos" type="text" defaultValue={initialData.nHallazgos} placeholder="Ej: 1 o 20 y 22" className="w-full bg-slate-50 border-slate-200 border rounded-lg p-2.5 focus:ring-2 focus:ring-[#0098B3]/30 focus:border-[#0098B3] outline-none transition-all text-sm font-medium hover:bg-white" />
           </div>
           <div>
             <label className="block text-sm font-bold text-slate-700 mb-1.5">Gerencia Responsable del Hallazgo <span className="text-rose-500">*</span></label>
-            <input required name="gerenciaResponsable" type="text" defaultValue={initialData.gerenciaResponsable} className="w-full bg-slate-50 border-slate-200 border rounded-lg p-2.5 focus:ring-2 focus:ring-[#0098B3]/30 focus:border-[#0098B3] outline-none transition-all text-sm font-medium hover:bg-white" />
+            <GerenciaMultiSelect
+              value={gerenciaResponsable}
+              onChange={setGerenciaResponsable}
+            />
           </div>
           
           {/* Fila 3 */}
@@ -143,8 +156,9 @@ export default function EditarRegistro({ params }: { params: Promise<{ id: strin
           </div>
 
           <div>
-            <label className="block text-sm font-bold text-slate-700 mb-1.5">Fecha de Implementación</label>
+            <label className="block text-sm font-bold text-slate-700 mb-1.5">Fecha de Vencimiento / Implementación</label>
             <input name="fechaImplementacionCorreccion" type="date" defaultValue={formatDateForInput(initialData.fechaImplementacionCorreccion)} className="w-full bg-slate-50 border-slate-200 border rounded-lg p-2.5 focus:ring-2 focus:ring-[#0098B3]/30 focus:border-[#0098B3] outline-none transition-all text-sm font-medium hover:bg-white" />
+            <p className="text-[11px] text-slate-400 mt-1">Opcional. Si se carga, activa el semáforo de Plazo Vencido.</p>
           </div>
           <div>
             <label className="block text-sm font-bold text-slate-700 mb-1.5">Seguimientos de las Acciones</label>
